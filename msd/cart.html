@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart | JavaMarket</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="top-bar">
+    <p>Free shipping on orders over $50 • Easy returns • Secure checkout</p>
+  </div>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">JavaMarket</a>
+      <div class="nav-search">
+        <input type="search" placeholder="Search products..." id="header-search" aria-label="Search">
+        <button type="button" class="search-btn" aria-label="Search">🔍</button>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">All Products</a></li>
+        <li><a href="products.html?cat=Electronics">Electronics</a></li>
+        <li><a href="products.html?cat=Accessories">Accessories</a></li>
+        <li><a href="products.html?cat=Office">Office</a></li>
+        <li><a href="products.html?cat=Lifestyle">Lifestyle</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="cart.html" class="cart-link">Cart <span class="cart-count">0</span></a></li>
+        <li><a href="login.html" class="nav-auth">Kirish</a></li>
+        <li><a href="profile.html" class="nav-profile-link" style="display:none">Profil</a></li>
+        <li><a href="add-product.html" class="nav-add-product" style="display:none">Mahsulot qo'shish</a></li>
+        <li><a href="#" class="nav-logout" style="display:none">Chiqish</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="breadcrumbs">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <span>Shopping Cart</span>
+    </nav>
+    <h1 class="page-title">Shopping Cart</h1>
+    <div id="cart-content"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a href="products.html">All Products</a>
+        <a href="products.html?cat=Electronics">Electronics</a>
+        <a href="products.html?cat=Accessories">Accessories</a>
+        <a href="products.html?cat=Office">Office</a>
+        <a href="products.html?cat=Lifestyle">Lifestyle</a>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="#">Shipping Info</a>
+        <a href="#">Returns & Refunds</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p>Get 10% off your first order</p>
+        <form class="newsletter-form">
+          <input type="email" placeholder="Your email" required>
+          <button type="submit" class="btn">Subscribe</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 JavaMarket. All rights reserved.</p>
+      <div class="payment-icons">💳 🔒 Visa • Mastercard • PayPal</div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById('cart-content');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="cart-empty">
+            <p>Your cart is empty. Add some products to get started!</p>
+            <a href="products.html" class="btn">Continue Shopping</a>
+          </div>
+        `;
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const shipping = subtotal >= 50 ? 0 : 9.99;
+      const total = subtotal + shipping;
+
+      container.innerHTML = `
+        <div class="cart-layout">
+          <div class="cart-items">
+            ${cart.map(item => `
+              <div class="cart-item" data-id="${item.id}">
+                <a href="product-detail.html?id=${item.id}" class="cart-item-image">${item.image && item.image.trim() ? `<img src="${item.image}" alt="${item.name}">` : item.emoji}</a>
+                <div class="cart-item-details">
+                  <h3><a href="product-detail.html?id=${item.id}">${item.name}</a></h3>
+                  <p>$${item.price.toFixed(2)} each</p>
+                </div>
+                <div class="cart-item-quantity">
+                  <button class="qty-minus">−</button>
+                  <span>${item.quantity}</span>
+                  <button class="qty-plus">+</button>
+                </div>
+                <div class="cart-item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+                <button class="cart-item-remove" aria-label="Remove">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="cart-summary-box">
+            <div class="promo-code">
+              <input type="text" placeholder="Promo code" id="promo-input">
+              <button type="button" class="btn btn-outline" id="apply-promo">Apply</button>
+            </div>
+            <div class="shipping-info">
+              ${subtotal >= 50 ? '<p class="shipping-free">✓ You qualify for free shipping!</p>' : `<p>Add $${(50 - subtotal).toFixed(2)} more for free shipping</p>`}
+            </div>
+            <div class="cart-summary">
+              <h3>Order Summary</h3>
+              <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+              <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)}</span></div>
+              <div class="summary-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+              <button class="btn checkout-btn" onclick="alert('Checkout is for demo only. Thanks!')">Proceed to Checkout</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.qty-minus').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.cart-item');
+          const id = parseInt(item.dataset.id);
+          const cartItem = cart.find(i => i.id === id);
+          updateCartQuantity(id, cartItem.quantity - 1);
+          renderCart();
+        });
+      });
+      container.querySelectorAll('.qty-plus').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.cart-item');
+          const id = parseInt(item.dataset.id);
+          const cartItem = cart.find(i => i.id === id);
+          updateCartQuantity(id, cartItem.quantity + 1);
+          renderCart();
+        });
+      });
+      container.querySelectorAll('.cart-item-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+          removeFromCart(parseInt(btn.closest('.cart-item').dataset.id));
+          renderCart();
+        });
+      });
+      document.getElementById('apply-promo')?.addEventListener('click', () => {
+        const code = document.getElementById('promo-input')?.value?.toUpperCase();
+        if (code === 'SAVE10') alert('Code applied! 10% off (demo - would apply at checkout)');
+        else alert('Invalid promo code');
+      });
+    }
+    renderCart();
+    document.querySelector('.newsletter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault(); alert('Thanks for subscribing!');
+    });
+  </script>
+</body>
+</html>

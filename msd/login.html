@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirish / Ro'yxatdan o'tish | JavaMarket</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .auth-page { max-width: 420px; margin: 0 auto; padding: 3rem 1rem; }
+    .auth-tabs { display: flex; gap: 0; margin-bottom: 2rem; }
+    .auth-tab { flex: 1; padding: 0.75rem; background: var(--color-surface); border: 1px solid var(--color-border); cursor: pointer; text-align: center; font-weight: 500; transition: all var(--transition); }
+    .auth-tab:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .auth-tab:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+    .auth-tab.active { background: linear-gradient(135deg, var(--color-accent), #06b6d4); color: #07070a; border-color: var(--color-accent); }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .auth-form .form-group { margin-bottom: 1.25rem; }
+    .auth-form label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; }
+    .auth-form input { width: 100%; padding: 0.75rem 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); }
+    .auth-form input:focus { outline: none; border-color: var(--color-accent); }
+    .auth-msg { padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+    .auth-msg.error { background: rgba(248,113,113,0.2); color: #f87171; display: block; }
+    .auth-msg.success { background: rgba(34,197,94,0.2); color: #22c55e; display: block; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <p>Bepul yetkazib berish $50 dan ortiq buyurtmalarda</p>
+  </div>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">JavaMarket</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Bosh sahifa</a></li>
+        <li><a href="products.html">Mahsulotlar</a></li>
+        <li><a href="contact.html">Aloqa</a></li>
+        <li><a href="cart.html" class="cart-link">Savat <span class="cart-count">0</span></a></li>
+        <li><a href="login.html" class="nav-auth">Kirish</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="breadcrumbs">
+      <a href="index.html">Bosh sahifa</a><span>/</span><span>Kirish</span>
+    </nav>
+    <div class="auth-page">
+      <h1 class="page-title">Akkaunt</h1>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Kirish</button>
+        <button class="auth-tab" data-tab="register">Ro'yxatdan o'tish</button>
+      </div>
+      <div id="auth-msg" class="auth-msg"></div>
+
+      <form id="form-login" class="auth-form active">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="siz@email.com">
+        </div>
+        <div class="form-group">
+          <label>Parol</label>
+          <input type="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn" style="width:100%">Kirish</button>
+      </form>
+
+      <form id="form-register" class="auth-form">
+        <div class="form-group">
+          <label>Ism</label>
+          <input type="text" name="name" placeholder="Ismingiz">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="siz@email.com">
+        </div>
+        <div class="form-group">
+          <label>Parol</label>
+          <input type="password" name="password" required minlength="4" placeholder="Kamida 4 belgi">
+        </div>
+        <button type="submit" class="btn" style="width:100%">Ro'yxatdan o'tish</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <p>&copy; 2025 JavaMarket</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script>
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('form-' + tab.dataset.tab).classList.add('active');
+        document.getElementById('auth-msg').className = 'auth-msg';
+        document.getElementById('auth-msg').textContent = '';
+      });
+    });
+
+    function showMsg(text, type) {
+      const el = document.getElementById('auth-msg');
+      el.textContent = text;
+      el.className = 'auth-msg ' + type;
+    }
+
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await login(fd.get('email'), fd.get('password'));
+        showMsg('Muvaffaqiyatli kirdingiz!', 'success');
+        setTimeout(() => location.href = 'profile.html', 800);
+      } catch (err) {
+        showMsg(err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-register').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await register(fd.get('email'), fd.get('password'), fd.get('name'));
+        showMsg('Akkaunt yaratildi!', 'success');
+        setTimeout(() => location.href = 'profile.html', 800);
+      } catch (err) {
+        showMsg(err.message, 'error');
+      }
+    });
+
+    document.querySelector('.nav-toggle')?.addEventListener('click', () => {
+      document.querySelector('.nav-links')?.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

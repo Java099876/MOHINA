@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahsulot qo'shish | JavaMarket</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .add-product-form { max-width: 560px; margin: 0 auto; }
+    .add-product-form .form-group { margin-bottom: 1.5rem; }
+    .add-product-form label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+    .add-product-form input, .add-product-form textarea, .add-product-form select { width: 100%; padding: 0.75rem 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); }
+    .add-product-form input:focus, .add-product-form textarea:focus, .add-product-form select:focus { outline: none; border-color: var(--color-accent); }
+    .add-product-form textarea { min-height: 100px; resize: vertical; }
+    .image-preview { width: 120px; height: 120px; object-fit: cover; border-radius: var(--radius-md); background: var(--color-surface-hover); margin-top: 0.5rem; display: none; }
+    .image-preview.show { display: block; }
+    .auth-required { text-align: center; padding: 3rem; }
+    .auth-required p { margin-bottom: 1rem; color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <p>Bepul yetkazib berish $50 dan ortiq buyurtmalarda</p>
+  </div>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">JavaMarket</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Bosh sahifa</a></li>
+        <li><a href="products.html">Mahsulotlar</a></li>
+        <li><a href="contact.html">Aloqa</a></li>
+        <li><a href="cart.html" class="cart-link">Savat <span class="cart-count">0</span></a></li>
+        <li><a href="profile.html">Profil</a></li>
+        <li><a href="add-product.html">Mahsulot qo'shish</a></li>
+        <li><a href="#" class="nav-logout">Chiqish</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="breadcrumbs">
+      <a href="index.html">Bosh sahifa</a><span>/</span><span>Mahsulot qo'shish</span>
+    </nav>
+    <div class="add-product-form">
+      <h1 class="page-title">Mahsulot qo'shish</h1>
+
+      <div id="auth-required" style="display:none;">
+        <div class="auth-required">
+          <p>Mahsulot qo'shish uchun akkauntingizga kiring.</p>
+          <a href="login.html" class="btn">Kirish</a>
+        </div>
+      </div>
+
+      <form id="product-form" style="display:none;">
+        <div class="form-group">
+          <label>Mahsulot nomi *</label>
+          <input type="text" name="name" required placeholder="Masalan: Telefon qopqog'i">
+        </div>
+        <div class="form-group">
+          <label>Narx ($) *</label>
+          <input type="number" name="price" required min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>Kategoriya</label>
+          <select name="category">
+            <option value="Electronics">Elektronika</option>
+            <option value="Accessories">Aksessuarlar</option>
+            <option value="Office">Ofis</option>
+            <option value="Lifestyle">Hayot uslubi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tavsif</label>
+          <textarea name="description" placeholder="Mahsulot haqida qisqacha..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Mahsulot rasmi</label>
+          <input type="file" name="image" accept="image/*" id="product-image-input">
+          <img id="image-preview" class="image-preview" alt="Ko'rinish">
+        </div>
+        <button type="submit" class="btn">Mahsulot qo'shish</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom"><p>&copy; 2025 JavaMarket</p></div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const productForm = document.getElementById('product-form');
+    const authRequired = document.getElementById('auth-required');
+
+    async function init() {
+      const user = await getMe();
+      if (!user) {
+        authRequired.style.display = 'block';
+        productForm.style.display = 'none';
+        return;
+      }
+      authRequired.style.display = 'none';
+      productForm.style.display = 'block';
+    }
+
+    document.getElementById('product-image-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const preview = document.getElementById('image-preview');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.add('show');
+      } else {
+        preview.classList.remove('show');
+      }
+    });
+
+    productForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        name: fd.get('name'),
+        price: fd.get('price'),
+        description: fd.get('description'),
+        category: fd.get('category'),
+        image: fd.get('image') instanceof File ? fd.get('image') : null
+      };
+      try {
+        await addProduct(data);
+        alert('Mahsulot muvaffaqiyatli qo\'shildi!');
+        location.href = 'products.html';
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.querySelector('.nav-logout')?.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      await logout();
+      location.href = 'index.html';
+    });
+
+    document.querySelector('.nav-toggle')?.addEventListener('click', () => {
+      document.querySelector('.nav-links')?.classList.toggle('open');
+    });
+
+    init();
+  </script>
+</body>
+</html>
