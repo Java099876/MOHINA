@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaMarket | Modern E-commerce</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="top-bar">
+    <p>Free shipping on orders over $50 • Easy returns • Secure checkout</p>
+  </div>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">JavaMarket</a>
+      <div class="nav-search">
+        <input type="search" placeholder="Search products..." id="header-search" aria-label="Search">
+        <button type="button" class="search-btn" aria-label="Search">🔍</button>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">All Products</a></li>
+        <li><a href="products.html?cat=Electronics">Electronics</a></li>
+        <li><a href="products.html?cat=Accessories">Accessories</a></li>
+        <li><a href="products.html?cat=Office">Office</a></li>
+        <li><a href="products.html?cat=Lifestyle">Lifestyle</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="cart.html" class="cart-link">Cart <span class="cart-count">0</span></a></li>
+        <li><a href="login.html" class="nav-auth">Kirish</a></li>
+        <li><a href="profile.html" class="nav-profile-link" style="display:none">Profil</a></li>
+        <li><a href="add-product.html" class="nav-add-product" style="display:none">Mahsulot qo'shish</a></li>
+        <li><a href="#" class="nav-logout" style="display:none">Chiqish</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Discover Your Style</h1>
+      <p>Curated products designed for the modern lifestyle. Quality meets simplicity in every piece.</p>
+      <a href="products.html" class="btn">Shop Now</a>
+    </section>
+
+    <section class="trust-badges">
+      <div class="trust-badge"><span>✓</span> Free Shipping</div>
+      <div class="trust-badge"><span>✓</span> Easy Returns</div>
+      <div class="trust-badge"><span>✓</span> Secure Payment</div>
+      <div class="trust-badge"><span>✓</span> 24/7 Support</div>
+    </section>
+
+    <section>
+      <h2 class="page-title">Featured Products</h2>
+      <div class="products-grid" id="featured-products"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a href="products.html">All Products</a>
+        <a href="products.html?cat=Electronics">Electronics</a>
+        <a href="products.html?cat=Accessories">Accessories</a>
+        <a href="products.html?cat=Office">Office</a>
+        <a href="products.html?cat=Lifestyle">Lifestyle</a>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="#">Shipping Info</a>
+        <a href="#">Returns & Refunds</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p>Get 10% off your first order</p>
+        <form class="newsletter-form">
+          <input type="email" placeholder="Your email" required>
+          <button type="submit" class="btn">Subscribe</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 JavaMarket. All rights reserved.</p>
+      <div class="payment-icons">💳 🔒 Visa • Mastercard • PayPal</div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products-loader.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      await loadProducts();
+      const featured = products.slice(0, 4);
+    const grid = document.getElementById('featured-products');
+    featured.forEach(p => {
+      grid.innerHTML += `
+        <article class="product-card">
+          <a href="product-detail.html?id=${p.id}" class="product-card-link">
+            <div class="product-card-image">${getProductImage(p)}</div>
+            <div class="product-card-body">
+              <span class="product-category">${p.category}</span>
+              <h3>${p.name}</h3>
+              <p>${p.description}</p>
+              <div class="price">$${p.price.toFixed(2)}</div>
+            </div>
+          </a>
+          <div class="product-card-actions">
+            <button class="btn add-to-cart" data-id="${p.id}">Add to Cart</button>
+          </div>
+        </article>
+      `;
+    });
+    document.querySelectorAll('#featured-products .add-to-cart').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation();
+        addToCart(parseInt(btn.dataset.id));
+        btn.textContent = 'Added!';
+        setTimeout(() => btn.textContent = 'Add to Cart', 1500);
+      });
+    });
+    document.getElementById('header-search')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') window.location.href = 'products.html?q=' + encodeURIComponent(e.target.value);
+    });
+    document.querySelector('.newsletter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault(); alert('Thanks for subscribing! Check your email for 10% off.');
+    });
+    })();
+  </script>
+</body>
+</html>

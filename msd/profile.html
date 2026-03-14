@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil | JavaMarket</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .profile-page { max-width: 560px; margin: 0 auto; }
+    .profile-header { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; padding: 2rem; background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
+    .profile-avatar-wrap { position: relative; }
+    .profile-avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; background: var(--color-surface-hover); border: 3px solid var(--color-accent); }
+    .profile-avatar-placeholder { width: 120px; height: 120px; border-radius: 50%; background: var(--color-surface-hover); display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--color-text-muted); }
+    .profile-avatar-input { position: absolute; bottom: 0; right: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--color-accent); color: #07070a; border: none; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+    .profile-avatar-input input { display: none; }
+    .profile-info h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .profile-info p { color: var(--color-text-muted); }
+    .profile-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+    .profile-links { margin-top: 2rem; }
+    .profile-links a { display: inline-block; margin-right: 1rem; margin-bottom: 0.5rem; color: var(--color-accent); }
+    .profile-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <p>Bepul yetkazib berish $50 dan ortiq buyurtmalarda</p>
+  </div>
+  <header>
+    <nav>
+      <a href="index.html" class="logo">JavaMarket</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Bosh sahifa</a></li>
+        <li><a href="products.html">Mahsulotlar</a></li>
+        <li><a href="contact.html">Aloqa</a></li>
+        <li><a href="cart.html" class="cart-link">Savat <span class="cart-count">0</span></a></li>
+        <li><a href="profile.html" class="nav-profile-link">Profil</a></li>
+        <li><a href="add-product.html" class="nav-add-product">Mahsulot qo'shish</a></li>
+        <li><a href="#" class="nav-logout">Chiqish</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="breadcrumbs">
+      <a href="index.html">Bosh sahifa</a><span>/</span><span>Profil</span>
+    </nav>
+    <div class="profile-page">
+      <h1 class="page-title">Profil</h1>
+      <div id="profile-guest" style="display:none;">
+        <p style="margin-bottom:1rem; color: var(--color-text-muted);">Profilni ko'rish va mahsulot qo'shish uchun <a href="login.html" style="color: var(--color-accent);">kiring</a> yoki <a href="login.html" style="color: var(--color-accent);">ro'yxatdan o'ting</a>.</p>
+        <a href="login.html" class="btn">Kirish / Ro'yxatdan o'tish</a>
+      </div>
+      <div id="profile-content" style="display:none;">
+        <div class="profile-header">
+          <div class="profile-avatar-wrap">
+            <img id="profile-avatar-img" class="profile-avatar" alt="Profil" style="display:none;">
+            <div id="profile-avatar-pl" class="profile-avatar-placeholder">👤</div>
+            <label class="profile-avatar-input" title="Rasm yuklash">
+              📷
+              <input type="file" accept="image/*" id="avatar-input">
+            </label>
+          </div>
+          <div class="profile-info">
+            <h2 id="profile-name">—</h2>
+            <p id="profile-email">—</p>
+            <div class="profile-actions">
+              <button class="btn btn-outline" id="edit-name-btn">Ismni o'zgartirish</button>
+            </div>
+          </div>
+        </div>
+        <div class="profile-links">
+          <a href="add-product.html">➕ Mahsulot qo'shish</a>
+          <a href="products.html">Barcha mahsulotlar</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom"><p>&copy; 2025 JavaMarket</p></div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const avatarImg = document.getElementById('profile-avatar-img');
+    const avatarPl = document.getElementById('profile-avatar-pl');
+
+    async function loadProfile() {
+      const user = await getMe();
+      if (!user) {
+        document.getElementById('profile-guest').style.display = 'block';
+        document.getElementById('profile-content').style.display = 'none';
+        return;
+      }
+      document.getElementById('profile-guest').style.display = 'none';
+      document.getElementById('profile-content').style.display = 'block';
+      document.getElementById('profile-name').textContent = user.name || 'Ism kiritilmagan';
+      document.getElementById('profile-email').textContent = user.email;
+      if (user.avatar) {
+        avatarImg.src = user.avatar.startsWith('/') ? (window.location.origin + user.avatar) : user.avatar;
+        avatarImg.style.display = 'block';
+        avatarPl.style.display = 'none';
+      } else {
+        avatarImg.style.display = 'none';
+        avatarPl.style.display = 'flex';
+      }
+    }
+
+    document.getElementById('edit-name-btn').addEventListener('click', () => {
+      const name = prompt('Yangi ism:', document.getElementById('profile-name').textContent)?.trim();
+      if (!name) return;
+      updateProfile({ name }).then(({ user }) => {
+        document.getElementById('profile-name').textContent = user.name || '—';
+      }).catch(alert);
+    });
+
+    document.getElementById('avatar-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const { user } = await updateProfile({ avatar: file });
+        if (user.avatar) {
+          avatarImg.src = user.avatar.startsWith('/') ? (window.location.origin + user.avatar) : user.avatar;
+          avatarImg.style.display = 'block';
+          avatarPl.style.display = 'none';
+        }
+      } catch (err) { alert(err.message); }
+      e.target.value = '';
+    });
+
+    document.querySelector('.nav-logout')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await logout();
+      location.href = 'index.html';
+    });
+
+    loadProfile();
+
+    document.querySelector('.nav-toggle')?.addEventListener('click', () => {
+      document.querySelector('.nav-links')?.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
